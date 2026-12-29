@@ -55,6 +55,14 @@ Documents are cut into passages of up to 900 characters. For each question, up t
 
 No database server is needed: a local SQLite file is used by default.
 
+Install uv once:
+
+```bash
+pip install uv
+```
+
+If the `uv` command is then not found, type `python -m uv` wherever you see `uv` below.
+
 ### 1. Backend
 
 ```bash
@@ -82,7 +90,22 @@ npm run dev
 
 Open <http://localhost:5173>.
 
-On Windows, once both are set up, `.\start.ps1` in the project folder starts the two servers together.
+### Start both with one command (Windows)
+
+Once both are set up, run this in the project folder:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File .\start.ps1
+```
+
+It opens the two servers in their own windows; close those windows to stop them. If another program already uses port 8000, it picks the next free port and tells the frontend.
+
+If you start the servers by hand and port 8000 is taken, start the backend with `--port 8001` and tell the frontend where it is:
+
+```powershell
+$env:VITE_API_URL = "http://localhost:8001"   # macOS/Linux: export VITE_API_URL=http://localhost:8001
+npm run dev
+```
 
 ### Settings in `.env`
 
@@ -104,11 +127,13 @@ On Windows, once both are set up, `.\start.ps1` in the project folder starts the
 | --- | --- | --- | --- | --- |
 | 50 | 5 | 10 | 5 | 5 |
 
-Administrators have no limits. To make yourself one, register first, then run:
+Administrators have no limits. To make yourself one, register first, then run this in the `backend` folder with your email in lower case:
 
-```sql
-UPDATE users SET is_admin = true WHERE email = 'you@example.com';
+```bash
+uv run python -c "import sqlite3; db = sqlite3.connect('meetrix_ai.db'); print(db.execute('update users set is_admin = 1 where email = ?', ['you@example.com']).rowcount, 'user updated'); db.commit()"
 ```
+
+Then reload the page. With PostgreSQL, run `UPDATE users SET is_admin = true WHERE email = 'you@example.com';` instead.
 
 ## 🔌 Main API routes
 
