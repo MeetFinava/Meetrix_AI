@@ -3,8 +3,8 @@ import { Cpu, Zap } from 'lucide-react';
 
 const MODELS = [
   {
-    name: 'LLaMA 3.3 70B',
-    provider: 'Meta / Groq',
+    name: 'GPT-OSS 120B',
+    provider: 'OpenAI open-weight / Groq',
     type: 'Language Model',
     tier: 'free',
     desc: 'State-of-the-art open-source language model. Powers Document Chat and Web Builder. Sub-second latency via Groq.',
@@ -12,17 +12,17 @@ const MODELS = [
     speed: 'Fast',
   },
   {
-    name: 'Stable Diffusion XL',
-    provider: 'Stability AI / HuggingFace',
+    name: 'FLUX.1 schnell',
+    provider: 'Black Forest Labs / Cloudflare',
     type: 'Image Generation',
     tier: 'free',
-    desc: 'High-quality image generation with negative prompt support. Outputs up to 768×768 PNG.',
+    desc: 'Fast, high-quality image generation. Outputs up to 768×768 PNG.',
     usedFor: ['Image Generation'],
     speed: 'Medium',
   },
   {
-    name: 'ModelScope Video',
-    provider: 'Alibaba / HuggingFace',
+    name: 'Wan 2.2',
+    provider: 'Alibaba / Hugging Face (paid credit)',
     type: 'Video Generation',
     tier: 'free',
     desc: 'Text-to-video model generating animated GIF outputs. Control frames, FPS, and resolution.',

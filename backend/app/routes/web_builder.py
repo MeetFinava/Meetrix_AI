@@ -60,7 +60,13 @@ def build_project(
                 yield "\nBUILD FAILED\n"
                 return
 
+            if not files:
+                yield "The model did not return a file list. Please try again.\n"
+                yield "\nBUILD FAILED\n"
+                return
+
             os.makedirs(project_root, exist_ok=True)
+            resolved_root = Path(project_root).resolve()
             total_files = len(files)
             errors = 0
 
@@ -71,7 +77,10 @@ def build_project(
 
                 yield f"Generating {index}/{total_files} -> {normalized_path}\n"
 
-                full_path = Path(project_root) / normalized_path
+                full_path = (resolved_root / normalized_path).resolve()
+                if full_path == resolved_root or not full_path.is_relative_to(resolved_root):
+                    yield f"Skipped unsafe file path: {normalized_path}\n"
+                    continue
                 full_path.parent.mkdir(parents=True, exist_ok=True)
 
                 try:

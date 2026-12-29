@@ -5,7 +5,7 @@ import { Bot, Send, Upload, Plus, Lock } from 'lucide-react';
 import { formatDate } from '../../App.jsx';
 
 const MODELS = [
-  { id: 'llama', label: 'LLaMA 3.3 70B', provider: 'Groq', tier: 'free', active: true },
+  { id: 'llama', label: 'GPT-OSS 120B', provider: 'Groq', tier: 'free', active: true },
   { id: 'gpt4',  label: 'GPT-4o',        provider: 'OpenAI', tier: 'pro', active: false },
   { id: 'claude', label: 'Claude 3.5',   provider: 'Anthropic', tier: 'pro', active: false },
 ];

@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { ChevronRight, Sparkles, Download, Lock } from 'lucide-react';
 
 const MODELS = [
-  { id: 'sdxl',  label: 'Stable Diffusion XL', provider: 'HuggingFace', tier: 'free',  active: true  },
+  { id: 'sdxl',  label: 'FLUX.1 schnell',      provider: 'Cloudflare',  tier: 'free',  active: true  },
   { id: 'dalle', label: 'DALL-E 3',             provider: 'OpenAI',      tier: 'pro',  active: false },
   { id: 'flux',  label: 'Flux Pro',             provider: 'Black Forest', tier: 'pro', active: false },
 ];

@@ -1,5 +1,5 @@
 from langchain_core.messages import HumanMessage
-from app.services.llm_config import llm
+from app.services.llm_config import get_llm
 import json
 
 def generate_prompt_from_fields(data: dict):
@@ -21,5 +21,5 @@ def generate_prompt_from_fields(data: dict):
     - Clear generation instructions
     """
 
-    response = llm.invoke([HumanMessage(content=instruction)])
+    response = get_llm().invoke([HumanMessage(content=instruction)])
     return response.content

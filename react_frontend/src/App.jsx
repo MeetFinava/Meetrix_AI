@@ -63,7 +63,7 @@ async function api(path, options = {}, token) {
   if (!response.ok) {
     let payload = null;
     try { payload = await response.json(); } catch { /* empty */ }
-    throw parseError(payload, response.status);
+    throw { ...parseError(payload, response.status), status: response.status };
   }
   return response;
 }
@@ -180,7 +180,7 @@ export default function App() {
     api('/auth/me', {}, token)
       .then((r) => r.json())
       .then((p) => setUser(p.user))
-      .catch(() => {});
+      .catch((e) => { if (e.status === 401) { setToken(''); setUser(null); } });
   }, [token]);
 
   /* ── Auth handlers ── */
@@ -278,7 +278,7 @@ export default function App() {
     if (chatSessionId) return chatSessionId;
     const r = await api('/chat/session', { method: 'POST' }, token);
     const p = await r.json();
-    setChatSessionId(p.session_id); setChatMessages([]);
+    setChatSessionId(p.session_id);
     return p.session_id;
   };
 

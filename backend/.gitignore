@@ -10,3 +10,8 @@ wheels/
 .venv
 
 generated_projects/
+# Secrets and local data
+.env
+*.db
+*.log
+generated_assets/

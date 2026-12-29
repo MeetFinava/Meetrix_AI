@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Video, Download, Lock, Sparkles } from 'lucide-react';
 
 const MODELS = [
-  { id: 'modelscope', label: 'ModelScope Video', provider: 'ModelScope', tier: 'free', active: true },
+  { id: 'modelscope', label: 'Wan 2.2',          provider: 'HuggingFace', tier: 'free', active: true },
   { id: 'sora',       label: 'Sora',             provider: 'OpenAI',     tier: 'pro',  active: false },
   { id: 'runway',     label: 'RunwayML Gen-3',   provider: 'Runway',     tier: 'pro',  active: false },
 ];

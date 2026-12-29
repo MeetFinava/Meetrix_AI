@@ -10,18 +10,18 @@ const LIVE_TOOLS = [
   },
   {
     icon: Img, label: 'Image Generation', path: '/tools/image', color: '#8b5cf6',
-    desc: 'Turn text prompts into high-quality images using Stable Diffusion. Negative prompts, custom dimensions, and saved history.',
-    tags: ['Stable Diffusion', '512×512', 'PNG'],
+    desc: 'Turn text prompts into high-quality images using FLUX.1 schnell. Negative prompts, custom dimensions, and saved history.',
+    tags: ['FLUX.1', '512×512', 'PNG'],
   },
   {
     icon: Video, label: 'Video Generation', path: '/tools/video', color: '#ec4899',
     desc: 'Generate animated GIF outputs from text prompts. Control frames, FPS, guidance scale, and resolution.',
-    tags: ['ModelScope', 'GIF', 'Animated'],
+    tags: ['Wan 2.2', 'GIF', 'Animated'],
   },
   {
     icon: Bot, label: 'Document Chat', path: '/tools/chat', color: '#06b6d4',
     desc: 'Upload PDFs, DOCX, TXT, or code files and have a full RAG-powered conversation. Sessions are saved to your history.',
-    tags: ['RAG', 'PDF', 'LLaMA 3.3'],
+    tags: ['RAG', 'PDF', 'GPT-OSS 120B'],
   },
 ];
 

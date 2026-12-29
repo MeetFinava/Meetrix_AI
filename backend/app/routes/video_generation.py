@@ -66,5 +66,7 @@ async def generate_video(
         )
         db.commit()
         return Response(content=gif_bytes, media_type="image/gif")
+    except HTTPException:
+        raise
     except Exception as error:
         raise HTTPException(status_code=500, detail=str(error))

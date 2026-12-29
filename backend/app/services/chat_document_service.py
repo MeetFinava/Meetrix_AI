@@ -1,13 +1,12 @@
-import os
 import re
 from typing import List
 
 from fastapi import HTTPException, status
-from groq import Groq
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from sqlalchemy.orm import Session
 
 from app.models import ChatDocument, ChatMessage, ChatSessionRecord, User
+from app.services.llm_config import completion_options, get_groq_client, get_model_name
 
 
 class DocumentChatService:
@@ -18,12 +17,6 @@ class DocumentChatService:
     """
 
     def __init__(self) -> None:
-        api_key = os.getenv("GROQ_API_KEY")
-        if not api_key:
-            raise ValueError("GROQ_API_KEY is not configured")
-
-        self.client = Groq(api_key=api_key)
-        self.model = os.getenv("OPEN_SOURCE_CHAT_MODEL", "llama-3.3-70b-versatile")
         self.splitter = RecursiveCharacterTextSplitter(
             chunk_size=900,
             chunk_overlap=160,
@@ -138,10 +131,12 @@ class DocumentChatService:
 
         messages.append({"role": "user", "content": user_payload})
 
-        completion = self.client.chat.completions.create(
-            model=self.model,
+        model = get_model_name()
+        completion = get_groq_client().chat.completions.create(
+            model=model,
             messages=messages,
             temperature=0.2,
+            **completion_options(model),
         )
 
         answer = completion.choices[0].message.content

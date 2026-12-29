@@ -21,10 +21,10 @@ A full-stack AI platform with a **FastAPI** backend and a **React** frontend. On
 
 | Tool | What happens | Model |
 | --- | --- | --- |
-| 📄 **Document chat** | Upload PDF, DOCX or text files and ask questions. Sessions and messages are saved | Llama 3.3 70B on Groq (changeable) |
-| 🖼️ **Image generation** | Prompt to PNG | FLUX.1-schnell through Hugging Face |
-| 🎬 **Video generation** | Prompt to a short animated GIF | text-to-video-ms-1.7b through Hugging Face |
-| 🌐 **Web builder** | Describe an app, get a blueprint, watch the files being written one by one, download a ZIP | Llama 3.3 70B and gpt-oss-120b on Groq |
+| 📄 **Document chat** | Upload PDF, DOCX or text files and ask questions. Sessions and messages are saved | GPT-OSS 120B on Groq (changeable) |
+| 🖼️ **Image generation** | Prompt to PNG | FLUX.1-schnell on Cloudflare Workers AI |
+| 🎬 **Video generation** | Prompt to a short animated GIF | Wan 2.2 through Hugging Face (paid credit) |
+| 🌐 **Web builder** | Describe an app, get a blueprint, watch the files being written one by one, download a ZIP | GPT-OSS 120B on Groq |
 
 Around the tools: sign-up and sign-in with hashed passwords (PBKDF2), daily usage limits per user, a history of your results and an admin panel.
 
@@ -33,9 +33,10 @@ Around the tools: sign-up and sign-in with hashed passwords (PBKDF2), daily usag
 ```mermaid
 flowchart LR
     UI["React + Vite"] --> API["FastAPI"]
-    API --> DB[("PostgreSQL")]
+    API --> DB[("SQLite or PostgreSQL")]
     API --> Groq["Groq<br/>chat and code"]
-    API --> HF["Hugging Face<br/>image and video"]
+    API --> CF["Cloudflare<br/>image"]
+    API --> HF["Hugging Face<br/>video"]
 ```
 
 ### Document chat in short
@@ -44,27 +45,32 @@ Documents are cut into passages of up to 900 characters. For each question, up t
 
 ## 🚀 Run it on your computer
 
-**You need:** Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js 20.19 or newer, PostgreSQL, a [Groq API key](https://console.groq.com/) and a [Hugging Face token](https://huggingface.co/settings/tokens).
+**You need:** Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js 20.19 or newer and these keys:
 
-### 1. Database
+| Key | Used for | Cost |
+| --- | --- | --- |
+| [Groq](https://console.groq.com/keys) | Chat and web builder | Free tier |
+| [Cloudflare Workers AI](https://dash.cloudflare.com/?to=/:account/ai/workers-ai) token and account ID | Images | Free daily allowance |
+| [Hugging Face](https://huggingface.co/settings/tokens) (optional) | Videos | Paid inference credit |
 
-```sql
-CREATE DATABASE meetrix_ai;
-```
+No database server is needed: a local SQLite file is used by default.
 
-### 2. Backend
+### 1. Backend
 
 ```bash
 git clone https://github.com/MeetFinava/Meetrix_AI.git
 cd Meetrix_AI/backend
-cp .env.example .env      # then put your own values in .env
+cp .env.example .env
 uv sync
+uv run python setup_keys.py   # paste your keys; each one is tested and saved to .env
 uv run uvicorn app.main:app --reload --port 8000
 ```
 
 The tables are created on the first start. API documentation: <http://localhost:8000/docs>
 
-### 3. Frontend
+To use PostgreSQL instead, create a database and set `DATABASE_URL` in `.env`.
+
+### 2. Frontend
 
 In a second terminal:
 
@@ -76,13 +82,16 @@ npm run dev
 
 Open <http://localhost:5173>.
 
+On Windows, once both are set up, `.\start.ps1` in the project folder starts the two servers together.
+
 ### Settings in `.env`
 
 | Name | Meaning |
 | --- | --- |
-| `DATABASE_URL` | PostgreSQL address |
+| `DATABASE_URL` | SQLite (default) or PostgreSQL address |
 | `GROQ_API_KEY` | Key for chat and the web builder |
-| `HF_API_KEY` | Token for image and video generation |
+| `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN` | Image generation |
+| `HF_API_KEY` | Token for video generation (and image fallback) |
 | `SESSION_TTL_HOURS` | How long a sign-in lasts (default 24) |
 | `PASSWORD_HASH_ITERATIONS` | Password hashing rounds (default 310000) |
 | `OPEN_SOURCE_CHAT_MODEL` | Groq model for document chat |
@@ -93,7 +102,7 @@ Open <http://localhost:5173>.
 
 | Chat messages | Document uploads | Images | Videos | Project builds |
 | --- | --- | --- | --- | --- |
-| 2 | 5 | 10 | 5 | 5 |
+| 50 | 5 | 10 | 5 | 5 |
 
 Administrators have no limits. To make yourself one, register first, then run:
 
@@ -127,7 +136,7 @@ react_frontend/src/
 ## ⚠️ Current limits
 
 - Document search matches words, not meaning. Semantic search would be the next step.
-- Image and video generation depend on Hugging Face still offering these models.
+- Image and video generation depend on Cloudflare and Hugging Face still offering these models.
 - The backend accepts requests from any website (CORS is open). Restrict it before putting it online.
 - There are no automated tests yet.
 

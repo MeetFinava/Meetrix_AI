@@ -4,3 +4,7 @@
 .env.*
 !.env.example
 .claude/settings.local.json
+
+# Local data and logs
+*.log
+*.db

@@ -1,27 +1,29 @@
+import re
+
+MAX_FILES = 40
+
+
 def extract_file_list(blueprint: str) -> list[str]:
     """
-    Extract file paths under '### FILE_LIST'
+    Extract file paths under '### FILE_LIST', tolerating code fences and bullet markers.
     """
-    lines = blueprint.splitlines()
-
-    file_list = []
+    file_list: list[str] = []
     capture = False
 
-    for line in lines:
+    for line in blueprint.splitlines():
         stripped = line.strip()
 
-        if stripped.startswith("### FILE_LIST"):
-            capture = True
+        if not capture:
+            capture = stripped.lstrip("#").strip().upper().startswith("FILE_LIST")
             continue
 
-        if capture:
-            if stripped == "" or stripped.startswith("#"):
-                continue
+        if not stripped or stripped.startswith("```"):
+            continue
+        if stripped.startswith("#"):
+            break
 
-            # Stop if next section starts
-            if stripped.startswith("##"):
-                break
+        path = re.sub(r"^(?:[-*+]\s+|\d+[.)]\s+)", "", stripped).strip("`* ")
+        if path and not path.endswith("/") and path not in file_list:
+            file_list.append(path)
 
-            file_list.append(stripped)
-
-    return file_list
+    return file_list[:MAX_FILES]

@@ -11,7 +11,7 @@ const TOOLS = [
 ];
 
 const FEATURES = [
-  { icon: Zap,        title: 'Blazing Fast',       desc: 'Powered by Groq LLaMA 3.3 70B — sub-second response times for AI generation.' },
+  { icon: Zap,        title: 'Blazing Fast',       desc: 'Powered by GPT-OSS 120B on Groq — fast response times for AI generation.' },
   { icon: Shield,     title: 'Secure by Default',  desc: 'Session-backed auth, per-user data isolation, and manual role management.' },
   { icon: FolderOpen, title: 'Full History',        desc: 'Every build, image, video, and chat is saved to your personal workspace.' },
   { icon: BrainCircuit, title: 'Multi-Model',       desc: 'Switch between models per tool. Free tier available, PRO models coming soon.' },

@@ -1,4 +1,12 @@
+import re
+
 from app.services.llm_router import generate_response
+
+
+def strip_code_fences(text: str) -> str:
+    cleaned = text.strip()
+    match = re.match(r"^```[^\n]*\n(.*?)\n?```$", cleaned, re.DOTALL)
+    return (match.group(1) if match else cleaned) + "\n"
 
 
 def generate_file_content(
@@ -32,4 +40,4 @@ Rules:
 
     content = generate_response(instruction, provider)
 
-    return content
+    return strip_code_fences(content)

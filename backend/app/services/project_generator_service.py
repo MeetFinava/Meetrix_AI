@@ -1,6 +1,6 @@
 from langchain_core.messages import HumanMessage
 from typing import Iterator
-from app.services.llm_config import llm
+from app.services.llm_config import get_llm
 
 
 def generate_full_project_stream(prompt: str) -> Iterator[str]:
@@ -19,6 +19,6 @@ def generate_full_project_stream(prompt: str) -> Iterator[str]:
     """
 
     # Direct streaming (no callbacks needed)
-    for chunk in llm.stream([HumanMessage(content=instruction)]):
+    for chunk in get_llm().stream([HumanMessage(content=instruction)]):
         if chunk.content:
             yield chunk.content

@@ -46,5 +46,7 @@ async def generate_image(
         )
         db.commit()
         return Response(content=image_bytes, media_type="image/png")
+    except HTTPException:
+        raise
     except Exception as error:
         raise HTTPException(status_code=500, detail=str(error))

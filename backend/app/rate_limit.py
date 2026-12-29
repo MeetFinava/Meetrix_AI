@@ -1,3 +1,4 @@
+import os
 from datetime import datetime, timezone
 
 from fastapi import HTTPException, status
@@ -7,11 +8,14 @@ from app.models import UsageFeature, UsageWindow, User
 
 
 DEFAULT_LIMITS = {
-    UsageFeature.chat_message: 2,
-    UsageFeature.image_generation: 10,
-    UsageFeature.video_generation: 5,
-    UsageFeature.project_build: 5,
-    UsageFeature.document_upload: 5,
+    feature: int(os.getenv(f"DAILY_LIMIT_{feature.value.upper()}", default))
+    for feature, default in {
+        UsageFeature.chat_message: 50,
+        UsageFeature.image_generation: 10,
+        UsageFeature.video_generation: 5,
+        UsageFeature.project_build: 5,
+        UsageFeature.document_upload: 5,
+    }.items()
 }
 
 
