@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { X, Mail, Lock, User } from 'lucide-react';
+import { API_BASE } from '../config.js';
 
 const GOOGLE_ICON = (
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
@@ -34,7 +35,7 @@ export default function AuthModal({ onClose, onSuccess, backendOnline }) {
         ? JSON.stringify({ email: form.email, password: form.password })
         : JSON.stringify({ full_name: form.full_name, email: form.email, password: form.password });
 
-      const res = await fetch(`http://localhost:8000/api${endpoint}`, {
+      const res = await fetch(`${API_BASE}/api${endpoint}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body,

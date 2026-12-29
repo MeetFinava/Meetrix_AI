@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import './App.css';
+import { API_BASE } from './config.js';
 
 import Navbar    from './components/Navbar.jsx';
 import AuthModal from './components/AuthModal.jsx';
@@ -20,7 +21,7 @@ import ChatPage       from './pages/tools/ChatPage.jsx';
 import WebBuilderPage from './pages/tools/WebBuilderPage.jsx';
 
 /* ── Constants ───────────────────────────────────────────── */
-const API = 'http://localhost:8000/api';
+const API = `${API_BASE}/api`;
 
 const EMPTY_HISTORY = { projects: [], assets: [], chat_sessions: [] };
 
@@ -58,7 +59,7 @@ async function api(path, options = {}, token) {
   try {
     response = await fetch(`${API}${path}`, { ...options, headers });
   } catch {
-    throw { title: 'Connection error', message: 'Cannot reach the backend.', suggestion: 'Start FastAPI on port 8000.' };
+    throw { title: 'Connection error', message: 'Cannot reach the backend.', suggestion: 'Start the backend (run start.ps1).' };
   }
   if (!response.ok) {
     let payload = null;
@@ -166,7 +167,7 @@ export default function App() {
     let alive = true;
     const check = async () => {
       try {
-        const r = await fetch('http://localhost:8000/health');
+        const r = await fetch(`${API_BASE}/health`);
         if (alive) setBackendOnline(r.ok);
       } catch { if (alive) setBackendOnline(false); }
     };
