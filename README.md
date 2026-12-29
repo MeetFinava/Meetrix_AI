@@ -1,293 +1,140 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
+  <img src="docs/banner-light.svg" alt="Meetrix AI: ask a document, or turn a prompt into an image, video or website." width="100%">
+</picture>
+
+<p align="center">
+![Python 3.12](https://img.shields.io/badge/Python_3.12-1a1a1a?style=flat-square&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-1a1a1a?style=flat-square&logo=fastapi&logoColor=white)
+![React 19](https://img.shields.io/badge/React_19-1a1a1a?style=flat-square&logo=react&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-1a1a1a?style=flat-square&logo=postgresql&logoColor=white)
+![LangChain](https://img.shields.io/badge/LangChain-1a1a1a?style=flat-square&logo=langchain&logoColor=white)
+![Groq](https://img.shields.io/badge/Groq-1a1a1a?style=flat-square)
+![Hugging Face](https://img.shields.io/badge/Hugging_Face-1a1a1a?style=flat-square&logo=huggingface&logoColor=white)
+</p>
+
 # Meetrix AI
 
-A full-stack AI platform with a FastAPI backend and React (Vite) frontend. It provides a suite of AI-powered tools including a chatbot, image generation, video generation, a web builder, and an admin panel — all backed by Groq LLMs and Hugging Face models.
+A full-stack AI platform with a **FastAPI** backend and a **React** frontend. One account gives you four tools: chat with your documents, generate images, generate short videos and build website projects from a description. I built it on my own.
 
----
+## ✨ What it does
 
-## Table of Contents
+| Tool | What happens | Model |
+| --- | --- | --- |
+| 📄 **Document chat** | Upload PDF, DOCX or text files and ask questions. Sessions and messages are saved | Llama 3.3 70B on Groq (changeable) |
+| 🖼️ **Image generation** | Prompt to PNG | FLUX.1-schnell through Hugging Face |
+| 🎬 **Video generation** | Prompt to a short animated GIF | text-to-video-ms-1.7b through Hugging Face |
+| 🌐 **Web builder** | Describe an app, get a blueprint, watch the files being written one by one, download a ZIP | Llama 3.3 70B and gpt-oss-120b on Groq |
 
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Project Structure](#project-structure)
-- [Prerequisites](#prerequisites)
-- [Backend Setup](#backend-setup)
-  - [1. Clone the repository](#1-clone-the-repository)
-  - [2. Configure environment variables](#2-configure-environment-variables)
-  - [3. Set up a virtual environment](#3-set-up-a-virtual-environment)
-    - [Option A — pip (standard)](#option-a--pip-standard)
-    - [Option B — uv (recommended, faster)](#option-b--uv-recommended-faster)
-  - [4. Run the backend](#4-run-the-backend)
-- [Frontend Setup](#frontend-setup)
-  - [1. Install dependencies](#1-install-dependencies)
-  - [2. Run the frontend](#2-run-the-frontend)
-- [API Documentation](#api-documentation)
-- [Environment Variables Reference](#environment-variables-reference)
-- [License](#license)
+Around the tools: sign-up and sign-in with hashed passwords (PBKDF2), daily usage limits per user, a history of your results and an admin panel.
 
----
+## 🧭 How it fits together
 
-## Features
-
-- 🤖 **AI Chatbot** — conversational AI powered by Groq's Llama 3.3 70B model, with document upload support (PDF, DOCX)
-- 🖼️ **Image Generation** — generate images via Hugging Face inference API
-- 🎬 **Video Generation** — generate short video clips using open-source models
-- 🌐 **Web Builder** — AI-assisted HTML/CSS/JS project scaffolding and blueprint generation
-- 🔐 **Authentication** — session-based auth with password hashing (310,000 PBKDF2 iterations)
-- 🛡️ **Rate Limiting** — per-user request rate limiting
-- 🗄️ **Admin Panel** — user management and system configuration dashboard
-- ⚡ **REST API** — FastAPI with automatic OpenAPI/Swagger docs
-
----
-
-## Tech Stack
-
-| Layer     | Technology                                          |
-|-----------|-----------------------------------------------------|
-| Backend   | Python 3.12, FastAPI, SQLAlchemy, Uvicorn           |
-| AI / LLM  | Groq (Llama 3.3 70B), LangChain, Hugging Face API  |
-| Database  | PostgreSQL (via psycopg3)                           |
-| Frontend  | React 19, Vite, React Router v7, Framer Motion     |
-| Styling   | Custom CSS (App.css / index.css)                   |
-
----
-
-## Project Structure
-
-```
-Meetrix_AI/
-├── backend/
-│   ├── app/
-│   │   ├── ai/                  # AI module init
-│   │   ├── routes/              # API route handlers
-│   │   │   ├── admin.py
-│   │   │   ├── auth.py
-│   │   │   ├── chatbot.py
-│   │   │   ├── image_generation.py
-│   │   │   ├── video_generation.py
-│   │   │   └── web_builder.py
-│   │   ├── schemas/             # Pydantic request/response models
-│   │   ├── services/            # Business logic & AI service clients
-│   │   │   ├── chat_document_service.py
-│   │   │   ├── groq_services.py
-│   │   │   ├── huggingface_service.py
-│   │   │   ├── image_generation_service.py
-│   │   │   ├── video_generation_service.py
-│   │   │   ├── web_builder_service.py
-│   │   │   └── ...
-│   │   ├── auth.py              # Auth helpers
-│   │   ├── database.py          # SQLAlchemy engine & session
-│   │   ├── dependencies.py      # FastAPI dependency injection
-│   │   ├── main.py              # App entry point, middleware, routers
-│   │   ├── models.py            # SQLAlchemy ORM models
-│   │   ├── rate_limit.py        # Rate limiting logic
-│   │   └── storage.py           # File storage utilities
-│   ├── .env.example             # Environment variable template
-│   ├── .python-version          # Python 3.12
-│   └── pyproject.toml           # Project dependencies
-│
-└── react_frontend/
-    ├── src/
-    │   ├── components/          # Navbar, AuthModal
-    │   ├── pages/
-    │   │   ├── tools/           # ChatPage, ImagePage, VideoPage, WebBuilderPage
-    │   │   ├── AdminPanel.jsx
-    │   │   ├── HomePage.jsx
-    │   │   ├── ModelsPage.jsx
-    │   │   ├── PricingPage.jsx
-    │   │   ├── SettingsPage.jsx
-    │   │   ├── APIPage.jsx
-    │   │   └── ToolsPage.jsx
-    │   ├── App.jsx
-    │   └── main.jsx
-    ├── index.html
-    └── package.json
+```mermaid
+flowchart LR
+    UI["React + Vite"] --> API["FastAPI"]
+    API --> DB[("PostgreSQL")]
+    API --> Groq["Groq<br/>chat and code"]
+    API --> HF["Hugging Face<br/>image and video"]
 ```
 
----
+### Document chat in short
 
-## Prerequisites
+Documents are cut into passages of up to 900 characters. For each question, up to five passages that share the most words with it are sent to the model. It is simple and needs no vector database, but a question worded differently from the document can miss the right passage.
 
-Before starting, make sure you have the following installed:
+## 🚀 Run it on your computer
 
-- **Python 3.12** — [python.org](https://www.python.org/downloads/)
-- **Node.js 18+** and **npm** — [nodejs.org](https://nodejs.org/)
-- **PostgreSQL** — running locally or accessible remotely
-- **uv** *(optional but recommended)* — [docs.astral.sh/uv](https://docs.astral.sh/uv/)
-- A **Groq API key** — [console.groq.com](https://console.groq.com/)
-- A **Hugging Face API key** — [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens)
+**You need:** Python 3.12, [uv](https://docs.astral.sh/uv/), Node.js 20.19 or newer, PostgreSQL, a [Groq API key](https://console.groq.com/) and a [Hugging Face token](https://huggingface.co/settings/tokens).
 
----
-
-## Backend Setup
-
-### 1. Clone the repository
-
-```bash
-git clone https://github.com/MeetFinava/Meetrix_AI.git
-cd Meetrix_AI/backend
-```
-
-### 2. Configure environment variables
-
-Copy the example env file and fill in your values:
-
-```bash
-cp .env.example .env
-```
-
-Edit `.env`:
-
-```env
-DATABASE_URL=postgresql+psycopg://postgres:yourpassword@localhost:5432/meetrix_ai
-SESSION_TTL_HOURS=24
-PASSWORD_HASH_ITERATIONS=310000
-GROQ_API_KEY=your_groq_api_key_here
-HF_API_KEY=your_huggingface_api_key_here
-OPEN_SOURCE_CHAT_MODEL=llama-3.3-70b-versatile
-```
-
-Make sure your PostgreSQL server is running and the database `meetrix_ai` exists:
+### 1. Database
 
 ```sql
 CREATE DATABASE meetrix_ai;
 ```
 
----
-
-### 3. Set up a virtual environment
-
-#### Option A — pip (standard)
+### 2. Backend
 
 ```bash
-# Create a virtual environment
-python -m venv .venv
-
-# Activate it
-# On macOS/Linux:
-source .venv/bin/activate
-# On Windows (CMD):
-.venv\Scripts\activate
-# On Windows (PowerShell):
-.venv\Scripts\Activate.ps1
-
-# Install dependencies
-pip install -e .
-```
-
-#### Option B — uv (recommended, faster)
-
-`uv` is a fast Python package manager. Install it once:
-
-```bash
-# macOS / Linux
-curl -Ls https://astral.sh/uv/install.sh | sh
-
-# Windows (PowerShell)
-powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
-```
-
-Then create the venv and install dependencies:
-
-```bash
-# Create venv and install all dependencies from pyproject.toml
+git clone https://github.com/MeetFinava/Meetrix_AI.git
+cd Meetrix_AI/backend
+cp .env.example .env      # then put your own values in .env
 uv sync
-
-# Activate the venv
-# On macOS/Linux:
-source .venv/bin/activate
-# On Windows (PowerShell):
-.venv\Scripts\Activate.ps1
+uv run uvicorn app.main:app --reload --port 8000
 ```
 
-> `uv sync` reads `pyproject.toml` and the `uv.lock` file to install exact pinned versions.
+The tables are created on the first start. API documentation: <http://localhost:8000/docs>
 
----
+### 3. Frontend
 
-### 4. Run the backend
-
-With the virtual environment activated, start the Uvicorn server from the `backend/` directory:
-
-```bash
-uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
-```
-
-The `--reload` flag enables hot-reloading during development. Remove it in production.
-
-The backend will be available at: **http://127.0.0.1:8000**
-
-> **Note:** On first run, SQLAlchemy will automatically create all database tables defined in `app/models.py`.
-
----
-
-## Frontend Setup
-
-Open a new terminal and navigate to the frontend directory:
+In a second terminal:
 
 ```bash
 cd Meetrix_AI/react_frontend
-```
-
-### 1. Install dependencies
-
-```bash
 npm install
-```
-
-### 2. Run the frontend
-
-```bash
 npm run dev
 ```
 
-Vite will start a dev server, typically at: **http://localhost:5173**
+Open <http://localhost:5173>.
 
-Make sure the backend is running before using any AI features — the frontend calls the FastAPI server at `http://127.0.0.1:8000`.
+### Settings in `.env`
 
-To build for production:
+| Name | Meaning |
+| --- | --- |
+| `DATABASE_URL` | PostgreSQL address |
+| `GROQ_API_KEY` | Key for chat and the web builder |
+| `HF_API_KEY` | Token for image and video generation |
+| `SESSION_TTL_HOURS` | How long a sign-in lasts (default 24) |
+| `PASSWORD_HASH_ITERATIONS` | Password hashing rounds (default 310000) |
+| `OPEN_SOURCE_CHAT_MODEL` | Groq model for document chat |
 
-```bash
-npm run build
+> Never commit your `.env` file.
+
+### Daily limits and admin
+
+| Chat messages | Document uploads | Images | Videos | Project builds |
+| --- | --- | --- | --- | --- |
+| 2 | 5 | 10 | 5 | 5 |
+
+Administrators have no limits. To make yourself one, register first, then run:
+
+```sql
+UPDATE users SET is_admin = true WHERE email = 'you@example.com';
 ```
 
-The output will be in `react_frontend/dist/`.
+## 🔌 Main API routes
 
----
+| Area | Routes |
+| --- | --- |
+| Account | `POST /api/auth/register` · `POST /api/auth/login` · `POST /api/auth/logout` · `GET /api/auth/me` · `GET /api/auth/history` |
+| Document chat | `POST /api/chat/session` · `POST /api/chat/upload` · `POST /api/chat/message` · `GET /api/chat/history/{session_id}` |
+| Media | `POST /api/image/generate-image` · `POST /api/video/generate-video` |
+| Web builder | `POST /api/generate-prompt` · `POST /api/generate-blueprint` · `POST /api/build-project` · `GET /api/download/{project_slug}` |
+| Admin | `GET /api/admin/overview` · `GET /api/admin/users` · `PATCH /api/admin/users/{user_id}` |
 
-## API Documentation
+## 📂 Folders
 
-Once the backend is running, interactive API docs are available at:
+```text
+backend/app/
+  routes/      API endpoints
+  services/    AI calls, document chat, web builder
+  schemas/     request and response models
+  models.py    database tables
+react_frontend/src/
+  pages/       screens, including the four tools
+  components/  navigation and sign-in
+```
 
-- **Swagger UI:** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
-- **ReDoc:** [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
+## ⚠️ Current limits
 
-### Main API Endpoints
+- Document search matches words, not meaning. Semantic search would be the next step.
+- Image and video generation depend on Hugging Face still offering these models.
+- The backend accepts requests from any website (CORS is open). Restrict it before putting it online.
+- There are no automated tests yet.
 
-| Method | Path                   | Description                       |
-|--------|------------------------|-----------------------------------|
-| POST   | `/auth/register`       | Register a new user               |
-| POST   | `/auth/login`          | Login and create a session        |
-| POST   | `/auth/logout`         | End the current session           |
-| POST   | `/chatbot/chat`        | Send a message to the AI chatbot  |
-| POST   | `/image/generate`      | Generate an image from a prompt   |
-| POST   | `/video/generate`      | Generate a video from a prompt    |
-| POST   | `/web-builder/build`   | Generate a web project blueprint  |
-| GET    | `/admin/users`         | List all users (admin only)       |
+## 👤 Author
 
----
+**Meet Finava** · [Portfolio](https://meetfinava.vercel.app/en) · [LinkedIn](https://www.linkedin.com/in/meet-finava-732417272/) · [GitHub](https://github.com/MeetFinava)
 
-## Environment Variables Reference
+## 📄 License
 
-| Variable                  | Description                                        | Default                        |
-|---------------------------|----------------------------------------------------|--------------------------------|
-| `DATABASE_URL`            | PostgreSQL connection string                       | *(required)*                   |
-| `SESSION_TTL_HOURS`       | How long a user session stays valid (hours)        | `24`                           |
-| `PASSWORD_HASH_ITERATIONS`| PBKDF2 iterations for password hashing            | `310000`                       |
-| `GROQ_API_KEY`            | API key for Groq (LLM inference)                   | *(required)*                   |
-| `HF_API_KEY`              | API key for Hugging Face (image/video generation)  | *(required)*                   |
-| `OPEN_SOURCE_CHAT_MODEL`  | Groq model ID for the chatbot                      | `llama-3.3-70b-versatile`      |
-
----
-
-## License
-
-This project is licensed under the MIT License.
+MIT License.

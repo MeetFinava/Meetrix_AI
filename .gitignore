@@ -1,0 +1,6 @@
+
+# Secrets stay on this computer
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
